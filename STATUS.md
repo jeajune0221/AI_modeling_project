@@ -90,3 +90,4 @@ ESC-50 환경음 50종 분류 프로젝트(유형 A)를 6차시 규칙대로 끝
 | 12/21 22:45 | 혼동행렬 그림 함수 | final_test.py 안 → plot_style.py 의 plot_confusion | analyze.py(Valid)와 final_test.py(Test)가 같이 씀 | scripts/plot_style.py, scripts/final_test.py, scripts/analyze.py |
 | 12/21 22:45 | 알림 그래프 x축·이름표 | x축 0~1.08, 이름표는 선 끝 → x축은 알림이 있는 기준값 + 0.1까지, 이름표는 첫 점 옆 | 이름표가 0%에서 겹쳐 잘못 읽힘 | scripts/analyze.py, figures/threshold_important.png |
 | 12/21 23:20 | 오디오 위치 | 저장소 밖 `../ESC-50` (git clone) → 저장소 안 `audio/`(wav 2,000개)와 `meta/esc50.csv`, `ESC-50_LICENSE` | 학생 요청: clone 한 번에 데이터까지 받게 함 | README.md(명령 폴더 인자 `../ESC-50` → `.`), .gitignore(`ESC-50/` 줄 삭제), STEPS.md, scripts/*.py 사용법 주석 (코드 동작은 그대로) |
+| 12/21 23:40 | 시연 스크립트 | (새로) scripts/demo_predict.py: wav 하나 → 특성 26개 → 순위표 1위 모델(SVM RBF + 스케일링, Train만 학습) → 답·위험 알림·상위 3개 | 학생 요청(시연). 기존 함수(clip_features, scaled, IMPORTANT, BEST_C)만 불러 쓰고 새 모델·라이브러리 없음. 폴드 5(5-로 시작) 파일은 막음 | scripts/demo_predict.py, README.md |

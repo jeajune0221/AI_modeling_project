@@ -74,6 +74,20 @@ python scripts/analyze.py
 | 1 | SVM RBF + 스케일링 (내 방법) | 0.435 | 0.6042 |
 | 2 | 랜덤 포레스트 (원래 방법) | 0.405 | 0.5833 |
 
+## 시연 (소리 하나 맞혀 보기)
+
+3단계 명령(특히 `make_split`, `extract_features`)이 끝난 뒤, 소리를 넣으면 모델이 맞히고 위험 소리면 알림을 보내는 모습을 볼 수 있다.
+
+```bash
+python scripts/demo_predict.py                    # Valid(폴드 4) 소리 5개를 골라 맞히기 (약 5초)
+python scripts/demo_predict.py audio/4-159426-A-9.wav   # 고른 wav 한 개 맞히기
+python scripts/demo_predict.py --play             # 맥이면 소리를 먼저 들려 준다
+```
+
+- 모델은 순위표 1위(SVM RBF + 스케일링)를 Train(폴드 1~3)으로 학습한 것이다. 한 번 실행할 때마다 새로 학습하며 모델 파일은 저장하지 않는다.
+- 출력: 모델의 답, 알림 여부, '위험 소리일 확률', 가능성 높은 3개, 정답과 비교. 정확도가 43.5%라서 틀리는 소리도 많이 나온다. 이게 실제 성능이다.
+- 파일 이름이 `5-` 로 시작하는 폴드 5(Test) 소리는 최종 판정 전에는 넣을 수 없다.
+
 ## 최종 판정 (Test, 딱 한 번)
 
 ```bash
@@ -126,7 +140,7 @@ python scripts/final_test.py . 최종판정 "<최종 모델 이름>"
 | REPORT_DRAFT.md | 보고서 초안 (본문은 노션 보고서) |
 | STEPS.md | 학생이 할 일 안내 |
 | scoreboard.csv | 모델 순위표 (Valid) |
-| scripts/ | 코드 (위 실행 순서) |
+| scripts/ | 코드 (위 실행 순서). demo_predict.py 는 시연용 |
 | audio/ | ESC-50 소리 파일 2,000개 (폴드 번호가 파일 이름 맨 앞). 폴드 5는 최종 판정 전까지 열지 않음 |
 | meta/ | 정답표 esc50.csv |
 | data/ | 분할표와 특성 파일 |
