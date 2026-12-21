@@ -1,5 +1,5 @@
 # ESC-50 메타데이터로 분할표(data/split.csv)를 만들고, 데이터 크기·열·정답 비율을 출력한다.
-# 사용법: python scripts/make_split.py <ESC-50 폴더> <출력 CSV>
+# 사용법: python scripts/make_split.py <audio·meta 가 든 폴더, 저장소 맨 위면 .> <출력 CSV>
 # 오디오는 읽지 않는다 (파일명·폴드·클래스·원본 번호만 사용).
 import os
 import sys

@@ -1,5 +1,5 @@
 # 탐색 그래프 2개 (2차시 산출물). Train(폴드 1~3, 1,200클립)만 쓴다.
-# 사용법: python scripts/explore.py <ESC-50 폴더>
+# 사용법: python scripts/explore.py <audio·meta 가 든 폴더, 저장소 맨 위면 .>
 #   figures/explore1_by_group.png : 대분류 5개별 ZCR 평균, MFCC 1번 계수 평균의 분포 (상자그림)
 #   figures/explore2_pca.png      : 특성 26개를 2차원으로 줄인 산점도 (PCA). 칸마다 대분류 하나만 파란색
 import os

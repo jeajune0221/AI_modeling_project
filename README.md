@@ -19,11 +19,11 @@ Python 3.13 이상과 git이 있으면 아래 명령을 차례대로 복사해 �
 ```bash
 git clone https://github.com/jeajune0221/AI_modeling_project.git
 cd AI_modeling_project
-git clone --depth 1 https://github.com/karolpiczak/ESC-50.git ../ESC-50
 ```
 
-- ESC-50 오디오(약 600MB)는 저장소에 넣지 않았다. 마지막 줄이 저장소 **옆** 폴더 `../ESC-50` 에 받는다.
-- git 대신 https://github.com/karolpiczak/ESC-50 에서 Code → Download ZIP 으로 받아도 된다. 압축을 풀면 폴더 이름이 `ESC-50-master` 이니 `ESC-50` 으로 바꿔 저장소 옆에 둔다.
+- 소리 파일(wav 2,000개, 약 770MB)이 저장소의 `audio/` 폴더에 들어 있어서, clone 한 번이면 데이터까지 다 받는다. 용량이 커서 처음 받을 때 몇 분 걸린다.
+- 정답표는 `meta/esc50.csv` 이고, 데이터 출처·라이선스(CC BY-NC 3.0)는 `ESC-50_LICENSE` 에 있다.
+- 뒤의 명령에서 폴더 인자 `.` 는 "지금 폴더(저장소 맨 위)" 라는 뜻이다. 스크립트는 그 안의 `audio/` 와 `meta/esc50.csv` 를 읽는다.
 
 ### 2단계. 가상환경 만들고 라이브러리 설치
 
@@ -46,10 +46,10 @@ pip install -r requirements.txt
 ### 3단계. 실행 (저장소 맨 위 폴더에서, 위에서부터 차례대로)
 
 ```bash
-python scripts/make_split.py ../ESC-50 data/split.csv
-python scripts/extract_features.py ../ESC-50 data/features_trainvalid.csv 1 2 3 4
+python scripts/make_split.py . data/split.csv
+python scripts/extract_features.py . data/features_trainvalid.csv 1 2 3 4
 python scripts/preprocess.py
-python scripts/explore.py ../ESC-50
+python scripts/explore.py .
 python scripts/train.py
 python scripts/overfit.py
 python scripts/analyze.py
@@ -77,7 +77,7 @@ python scripts/analyze.py
 ## 최종 판정 (Test, 딱 한 번)
 
 ```bash
-python scripts/final_test.py ../ESC-50 최종판정 "<최종 모델 이름>"
+python scripts/final_test.py . 최종판정 "<최종 모델 이름>"
 ```
 
 - 최종 모델 이름은 scoreboard.csv 의 '모델' 열 그대로 쓴다. 예: `"SVM RBF + 스케일링 (내 방법)"`
@@ -111,7 +111,7 @@ python scripts/final_test.py ../ESC-50 최종판정 "<최종 모델 이름>"
 
 - `python: command not found` → 가상환경을 켰는지 확인한다(2단계). 안 켰으면 macOS 에서는 `python3` 로 쓴다.
 - `pip install` 이 버전을 못 찾는다 → Python 이 3.13 이상인지 확인한다. 3.12 이하에서는 librosa 1.1.0 이 설치되지 않는다.
-- `meta/esc50.csv` 를 못 찾는다 → 저장소 옆에 `ESC-50` 폴더가 있고 그 안에 `audio/` 와 `meta/esc50.csv` 가 있는지 확인한다.
+- `meta/esc50.csv` 나 `audio/…wav` 를 못 찾는다 → 저장소 맨 위 폴더에서 명령을 실행했는지 확인한다(`ls` 했을 때 `audio` 와 `meta` 가 보여야 한다).
 - 그림의 한글이 네모로 나온다 → 한글 글꼴이 없는 리눅스라면 `sudo apt install fonts-noto-cjk` 뒤 다시 실행한다. macOS(AppleGothic)와 윈도우(맑은 고딕)는 그대로 된다.
 
 ## 폴더
@@ -127,7 +127,9 @@ python scripts/final_test.py ../ESC-50 최종판정 "<최종 모델 이름>"
 | STEPS.md | 학생이 할 일 안내 |
 | scoreboard.csv | 모델 순위표 (Valid) |
 | scripts/ | 코드 (위 실행 순서) |
-| data/ | 분할표와 특성 파일. 오디오는 넣지 않음 |
+| audio/ | ESC-50 소리 파일 2,000개 (폴드 번호가 파일 이름 맨 앞). 폴드 5는 최종 판정 전까지 열지 않음 |
+| meta/ | 정답표 esc50.csv |
+| data/ | 분할표와 특성 파일 |
 | results/ | 실험 결과 표 |
 | figures/ | 그림 |
 

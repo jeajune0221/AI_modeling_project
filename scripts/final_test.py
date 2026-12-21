@@ -1,5 +1,5 @@
 # 5차시 최종 판정: Test(폴드 5)를 딱 한 번 쓴다. 이 프로젝트에서 폴드 5 오디오를 읽는 곳은 이 파일뿐이다.
-# 사용법: python scripts/final_test.py <ESC-50 폴더> 최종판정 "<최종 모델 이름>"
+# 사용법: python scripts/final_test.py <audio·meta 가 든 폴더, 저장소 맨 위면 .> 최종판정 "<최종 모델 이름>"
 #   - 최종 모델 이름은 scoreboard.csv 의 '모델' 열에 있는 이름을 그대로 쓴다 (최종 모델은 학생이 고른다)
 #   - 최종 모델을 Train+Valid(폴드 1~4, 1,600클립)로 다시 학습하고 Test(폴드 5, 400클립)로 한 번 채점한다.
 #     원래 방법 논문의 폴드 5 결과도 폴드 1~4로 학습한 것이라 같은 조건으로 비교할 수 있다.
@@ -51,7 +51,7 @@ def evaluate(train, test, final_name):
 
 if __name__ == '__main__':
     if len(sys.argv) != 4 or sys.argv[2] != '최종판정':
-        sys.exit('사용법: python scripts/final_test.py <ESC-50 폴더> 최종판정 "<최종 모델 이름>"')
+        sys.exit('사용법: python scripts/final_test.py <audio·meta 가 든 폴더, 저장소 맨 위면 .> 최종판정 "<최종 모델 이름>"')
     root, final_name = sys.argv[1], sys.argv[3]
     names = [n for _, n, _, _ in MODELS]
     if final_name not in names:

@@ -2,7 +2,7 @@
 # 원래 방법 코드: github.com/karoldvl/paper-2015-esc-dataset 의 노트북 (Clip 클래스, create_set 함수)
 #   - 44.1kHz, 프레임 간격 512, 멜 스펙트로그램(FFT 2048, 멜 128개) -> 로그 -> MFCC 13개
 #   - MFCC 0번을 뺀 12개의 평균·표준편차 + ZCR 평균·표준편차 = 26개
-# 사용법: python scripts/extract_features.py <ESC-50 폴더> <출력 CSV> <폴드 번호들, 예: 1 2 3 4>
+# 사용법: python scripts/extract_features.py <audio·meta 가 든 폴더, 저장소 맨 위면 .> <출력 CSV> <폴드 번호들, 예: 1 2 3 4>
 # 규칙: Test(폴드 5)는 최종 판정 전까지 읽지 않는다 -> 폴드 5가 인자로 들어오면 중단한다. 폴드 5는 final_test.py 에서만 읽는다.
 import os
 import sys
