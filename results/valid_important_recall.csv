@@ -1,0 +1,7 @@
+class,n,recall
+dog,8,0.875
+crow,8,0.375
+crackling_fire,8,0.5
+glass_breaking,8,0.5
+door_wood_creaks,8,0.125
+thunderstorm,8,1.0

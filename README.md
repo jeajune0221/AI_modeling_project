@@ -1,0 +1,141 @@
+# 농장 위험 소리 알림 — 5초 소리로 50가지 환경음 맞히기 (ESC-50)
+
+인공지능 모델링 2학기 프로젝트 (유형 A. 분류) · 2411 이재준
+
+- **질문:** 농장 마이크가 들은 5초짜리 소리가 50종(동물·자연·사람·집 안·바깥 소리) 중 무엇인지 맞힐 수 있는가?
+- **결정자:** 농장 주인. 소리가 위험 소리 6종(개 짖음, 까마귀, 불 타는 소리, 유리 깨짐, 나무 문 삐걱, 천둥)으로 판정돼 알림이 오면 달려가 조치할지 정한다. 위험 소리를 놓치는 쪽이 더 비싼 오류다.
+- **방법:** 원래 방법(Piczak 2015: MFCC·ZCR 특성 26개 + k-NN, 랜덤 포레스트, SVM)을 재현해 출발점으로 삼고, 특성 스케일링과 RBF 커널 SVM으로 바꿔 비교한다.
+- **지표:** 1순위는 Valid 50종 정확도. 위험 소리 알림의 정밀도·재현율·F1·AUC도 함께 본다.
+- **Valid 결과:** SVM RBF + 스케일링 43.50% (원래 SVM 35.00%, 원래 방법 중 최고인 랜덤 포레스트 40.50%). Test는 최종 판정 때 한 번만 잰다.
+
+## 바로 실행하기
+
+Python 3.13 이상과 git이 있으면 아래 명령을 차례대로 복사해 붙여 넣는다. 처음에는 라이브러리 설치와 데이터 내려받기 때문에 10분쯤 걸리고, 그 뒤 실행(3단계)은 1~2분이다.
+
+> Python 3.13 이상이 필요하다 (librosa 1.1.0 이 3.13 이상만 지원). 버전 확인: `python3 --version`. 없으면 python.org 에서 3.13 을 받는다.
+
+### 1단계. 저장소와 데이터 받기
+
+```bash
+git clone https://github.com/jeajune0221/AI_modeling_project.git
+cd AI_modeling_project
+git clone --depth 1 https://github.com/karolpiczak/ESC-50.git ../ESC-50
+```
+
+- ESC-50 오디오(약 600MB)는 저장소에 넣지 않았다. 마지막 줄이 저장소 **옆** 폴더 `../ESC-50` 에 받는다.
+- git 대신 https://github.com/karolpiczak/ESC-50 에서 Code → Download ZIP 으로 받아도 된다. 압축을 풀면 폴더 이름이 `ESC-50-master` 이니 `ESC-50` 으로 바꿔 저장소 옆에 둔다.
+
+### 2단계. 가상환경 만들고 라이브러리 설치
+
+macOS·리눅스:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+윈도우(PowerShell):
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 3단계. 실행 (저장소 맨 위 폴더에서, 위에서부터 차례대로)
+
+```bash
+python scripts/make_split.py ../ESC-50 data/split.csv
+python scripts/extract_features.py ../ESC-50 data/features_trainvalid.csv 1 2 3 4
+python scripts/preprocess.py
+python scripts/explore.py ../ESC-50
+python scripts/train.py
+python scripts/overfit.py
+python scripts/analyze.py
+```
+
+| 순서 | 스크립트 | 하는 일 | 걸린 시간(참고) | 만드는 것 |
+|---|---|---|---|---|
+| 1 | make_split.py | 폴드 번호로 Train(1~3)·Valid(4)·Test(5) 나누기, 크기·정답 비율 출력 | 1초 | data/split.csv |
+| 2 | extract_features.py | 폴드 1~4 오디오에서 특성 26개 뽑기 (폴드 5는 안 읽음) | 35~50초 | data/features_trainvalid.csv |
+| 3 | preprocess.py | 결측·무음·이상치 확인 (화면 출력만) | 2초 | — |
+| 4 | explore.py | 탐색 그래프 2개 (Train만) | 3초 | figures/explore1_by_group.png, explore2_pca.png |
+| 5 | train.py | 기준선 2개 + 모델 6개를 같은 Train으로 학습하고 같은 Valid로 채점 | 10초 | scoreboard.csv, figures/scoreboard.png |
+| 6 | overfit.py | SVM(RBF)의 C를 바꾼 과적합 실험 | 5초 | results/overfit_svm_c.csv, figures/overfit_svm_c.png |
+| 7 | analyze.py | 1위 모델의 임계값, 예산 K, 혼동행렬, 특성 중요도, 자주 헷갈린 쌍 | 15초 | results/ 의 나머지 표, figures/ 의 나머지 그림 |
+
+### 4단계. 보고서와 같은 숫자인지 확인
+
+`scoreboard.csv` 의 위 두 줄이 아래와 같으면 보고서와 같은 숫자가 나온 것이다. random_state=42 로 고정해서 몇 번을 돌려도 같다. (깨끗한 폴더와 새 가상환경에서 위 명령을 그대로 돌려 data/, scoreboard.csv, results/ 의 모든 표가 저장소 파일과 똑같이 나오는 것을 확인했다. 그림 파일은 컴퓨터마다 글자 그리는 방식이 조금 달라 파일 내용은 다를 수 있지만 그림 속 숫자는 같다.)
+
+| 순위 | 모델 | valid_accuracy | valid_alert_recall |
+|---|---|---|---|
+| 1 | SVM RBF + 스케일링 (내 방법) | 0.435 | 0.6042 |
+| 2 | 랜덤 포레스트 (원래 방법) | 0.405 | 0.5833 |
+
+## 최종 판정 (Test, 딱 한 번)
+
+```bash
+python scripts/final_test.py ../ESC-50 최종판정 "<최종 모델 이름>"
+```
+
+- 최종 모델 이름은 scoreboard.csv 의 '모델' 열 그대로 쓴다. 예: `"SVM RBF + 스케일링 (내 방법)"`
+- 최종 모델을 폴드 1~4(1,600클립)로 다시 학습하고 폴드 5(Test, 400클립)로 한 번 채점한다. 비교용으로 '랜덤 포레스트 (원래 방법)'도 같은 조건으로 잰다.
+- 이 프로젝트에서 폴드 5 오디오를 읽는 곳은 이 파일뿐이다. `results/test_result.csv` 가 생기면 다시 돌지 않는다.
+- 결과: results/test_result.csv, results/test_confusion_matrix.csv, figures/confusion_matrix.png
+
+## 바꾸고 다시 돌리기
+
+| 바꿀 것 | 고칠 곳 | 다시 돌릴 스크립트 |
+|---|---|---|
+| 위험 소리 6종 | scripts/train.py 의 `IMPORTANT` (ESC-50 클래스 이름 그대로) | train.py → analyze.py |
+| 사람 규칙 기준선 | scripts/train.py 의 `HumanRule` | train.py → analyze.py |
+| 예산 K (하루 알림 횟수) | scripts/analyze.py 의 `K_BUDGET` | analyze.py |
+| SVM 의 C | scripts/train.py 의 `BEST_C` (overfit.py 결과를 보고) | train.py → analyze.py |
+
+## 결과 파일 읽는 법
+
+| 파일 | 내용 |
+|---|---|
+| scoreboard.csv | 순위표. `train_accuracy`·`valid_accuracy` 정확도, `valid_macro_f1` 50종 macro-F1, `valid_important_recall` 위험 소리 48클립 중 종류까지 맞힌 비율, `valid_alert_precision`·`recall`·`f1`·`auc` 위험 소리 알림(모델이 답한 종류가 6종 중 하나) 기준 |
+| results/overfit_svm_c.csv | C 별 Train·Valid 정확도 |
+| results/threshold_important.csv | 알림 기준값별 알림 수, 정밀도, 재현율 |
+| results/budget_k.csv | 위험 소리일 확률이 높은 K개 중 진짜 위험 소리 수(hits), 무작위 기대값, 배수(lift) |
+| results/valid_danger_confusion.csv | 위험 소리/나머지 2×2 혼동행렬 |
+| results/valid_important_recall.csv | 위험 소리 종류별로 맞힌 비율 |
+| results/valid_confusions.csv | 자주 헷갈린 쌍 상위 15개 |
+| results/permutation_importance.csv | 특성 중요도 (섞었을 때 정확도가 떨어진 정도) |
+
+## 안 될 때
+
+- `python: command not found` → 가상환경을 켰는지 확인한다(2단계). 안 켰으면 macOS 에서는 `python3` 로 쓴다.
+- `pip install` 이 버전을 못 찾는다 → Python 이 3.13 이상인지 확인한다. 3.12 이하에서는 librosa 1.1.0 이 설치되지 않는다.
+- `meta/esc50.csv` 를 못 찾는다 → 저장소 옆에 `ESC-50` 폴더가 있고 그 안에 `audio/` 와 `meta/esc50.csv` 가 있는지 확인한다.
+- 그림의 한글이 네모로 나온다 → 한글 글꼴이 없는 리눅스라면 `sudo apt install fonts-noto-cjk` 뒤 다시 실행한다. macOS(AppleGothic)와 윈도우(맑은 고딕)는 그대로 된다.
+
+## 폴더
+
+| 경로 | 내용 |
+|---|---|
+| CLAUDE.md | Claude 작업 규칙 |
+| TOPIC_CARD.md | 주제 카드: 질문, 결정자, 비용, 지표 |
+| DATA_CARD.md | 데이터 카드: 분할, 특성, 결측·이상치, 누수 |
+| ai_log.md | AI 활용 기록 |
+| STATUS.md | 진행 상황, 변경 이력 |
+| REPORT_DRAFT.md | 보고서 초안 (본문은 노션 보고서) |
+| STEPS.md | 학생이 할 일 안내 |
+| scoreboard.csv | 모델 순위표 (Valid) |
+| scripts/ | 코드 (위 실행 순서) |
+| data/ | 분할표와 특성 파일. 오디오는 넣지 않음 |
+| results/ | 실험 결과 표 |
+| figures/ | 그림 |
+
+## 환경
+
+Python 3.13.18, numpy 2.5.3, pandas 3.0.5, scikit-learn 1.9.1, librosa 1.1.0, soundfile 0.14.0, matplotlib 3.11.2 (requirements.txt). 버전이 다르면 숫자가 조금 달라질 수 있다.
+
+## 데이터와 참고
+
+- ESC-50: K. J. Piczak, "ESC: Dataset for Environmental Sound Classification," ACM Multimedia 2015. https://github.com/karolpiczak/ESC-50 (CC BY-NC 3.0)
+- 원래 방법 코드: https://github.com/karoldvl/paper-2015-esc-dataset
