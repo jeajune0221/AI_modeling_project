@@ -6,7 +6,8 @@
 - **결정자:** 농장 주인. 소리가 위험 소리 6종(개 짖음, 까마귀, 불 타는 소리, 유리 깨짐, 나무 문 삐걱, 천둥)으로 판정돼 알림이 오면 달려가 조치할지 정한다. 위험 소리를 놓치는 쪽이 더 비싼 오류다.
 - **방법:** 원래 방법(Piczak 2015: MFCC·ZCR 특성 26개 + k-NN, 랜덤 포레스트, SVM)을 재현해 출발점으로 삼고, 특성 스케일링과 RBF 커널 SVM으로 바꿔 비교한다.
 - **지표:** 1순위는 Valid 50종 정확도. 위험 소리 알림의 정밀도·재현율·F1·AUC도 함께 본다.
-- **Valid 결과:** SVM RBF + 스케일링 43.50% (원래 SVM 35.00%, 원래 방법 중 최고인 랜덤 포레스트 40.50%). Test는 최종 판정 때 한 번만 잰다.
+- **Valid 결과:** SVM RBF + 스케일링 43.50% (원래 SVM 35.00%, 원래 방법 중 최고인 랜덤 포레스트 40.50%). 
+- **Test 결과 (한 번):** 44.75%. 같은 조건으로 다시 돌린 원래 랜덤 포레스트 40.25%보다 4.50%p 높고, 논문에 적힌 45.7%보다는 0.95%p 낮다.
 
 ## 바로 실행하기
 
@@ -86,18 +87,24 @@ python scripts/demo_predict.py --play             # 맥이면 소리를 먼저 �
 
 - 모델은 순위표 1위(SVM RBF + 스케일링)를 Train(폴드 1~3)으로 학습한 것이다. 한 번 실행할 때마다 새로 학습하며 모델 파일은 저장하지 않는다.
 - 출력: 모델의 답, 알림 여부, '위험 소리일 확률', 가능성 높은 3개, 정답과 비교. 정확도가 43.5%라서 틀리는 소리도 많이 나온다. 이게 실제 성능이다.
-- 파일 이름이 `5-` 로 시작하는 폴드 5(Test) 소리는 최종 판정 전에는 넣을 수 없다.
+- 파일 이름이 `5-` 로 시작하는 폴드 5(Test) 소리는 넣을 수 없다. Test 는 final_test.py 에서만 쓴다.
 
 ## 최종 판정 (Test, 딱 한 번)
 
+2026-12-23에 아래 명령으로 한 번 채점했다. 최종 모델과 기준값 0.20은 Valid 결과로 정하고 채점 전에 커밋했다.
+
 ```bash
-python scripts/final_test.py . 최종판정 "<최종 모델 이름>"
+python scripts/final_test.py . 최종판정 "SVM RBF + 스케일링 (내 방법)"
 ```
 
-- 최종 모델 이름은 scoreboard.csv 의 '모델' 열 그대로 쓴다. 예: `"SVM RBF + 스케일링 (내 방법)"`
-- 최종 모델을 폴드 1~4(1,600클립)로 다시 학습하고 폴드 5(Test, 400클립)로 한 번 채점한다. 비교용으로 '랜덤 포레스트 (원래 방법)'도 같은 조건으로 잰다.
-- 이 프로젝트에서 폴드 5 오디오를 읽는 곳은 이 파일뿐이다. `results/test_result.csv` 가 생기면 다시 돌지 않는다.
-- 결과: results/test_result.csv, results/test_confusion_matrix.csv, figures/confusion_matrix.png
+| 모델 (폴드 1~4로 학습, 폴드 5로 채점) | Test 정확도 | 위험 소리 알림 정밀도 / 재현율 |
+|---|---|---|
+| SVM RBF + 스케일링 (내 방법) | 44.75% | 66.67% / 58.33% (기준값 0.20으로 알리면 49.33% / 77.08%) |
+| 랜덤 포레스트 (원래 방법) | 40.25% | 56.25% / 56.25% |
+
+- 이 프로젝트에서 폴드 5 오디오를 읽는 곳은 이 파일뿐이다. `results/test_result.csv` 가 있으면 다시 돌지 않는다.
+- 같은 숫자가 나오는지 확인하려면 `results/test_result.csv` 를 지우고 같은 명령을 돌린다(오디오부터 다시 하려면 `data/test/` 도 지운다). 모델이나 기준값을 바꿔 가며 여러 번 재면 안 된다.
+- 결과: results/test_result.csv, results/test_confusion_matrix.csv, figures/confusion_matrix.png, data/test/features_test.csv
 
 ## 바꾸고 다시 돌리기
 
@@ -107,6 +114,7 @@ python scripts/final_test.py . 최종판정 "<최종 모델 이름>"
 | 사람 규칙 기준선 | scripts/train.py 의 `HumanRule` | train.py → analyze.py |
 | 예산 K (하루 알림 횟수) | scripts/analyze.py 의 `K_BUDGET` | analyze.py |
 | SVM 의 C | scripts/train.py 의 `BEST_C` (overfit.py 결과를 보고) | train.py → analyze.py |
+| 최종 임계값 | scripts/final_test.py 의 `ALERT_THRESHOLD` (Valid 결과로만 정한다. Test 를 채점한 뒤에는 바꾸지 않는다) | — |
 
 ## 결과 파일 읽는 법
 
@@ -120,6 +128,8 @@ python scripts/final_test.py . 최종판정 "<최종 모델 이름>"
 | results/valid_important_recall.csv | 위험 소리 종류별로 맞힌 비율 |
 | results/valid_confusions.csv | 자주 헷갈린 쌍 상위 15개 |
 | results/permutation_importance.csv | 특성 중요도 (섞었을 때 정확도가 떨어진 정도) |
+| results/test_result.csv | Test 성적. `test_alert_*` 는 모델이 답한 종류 기준, `test_threshold_*` 는 기준값 0.20 기준 알림 |
+| results/test_confusion_matrix.csv | 최종 모델의 50종 혼동행렬 (Test) |
 
 ## 안 될 때
 
