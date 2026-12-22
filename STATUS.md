@@ -91,3 +91,5 @@ ESC-50 환경음 50종 분류 프로젝트(유형 A)를 6차시 규칙대로 끝
 | 12/21 22:45 | 알림 그래프 x축·이름표 | x축 0~1.08, 이름표는 선 끝 → x축은 알림이 있는 기준값 + 0.1까지, 이름표는 첫 점 옆 | 이름표가 0%에서 겹쳐 잘못 읽힘 | scripts/analyze.py, figures/threshold_important.png |
 | 12/21 23:20 | 오디오 위치 | 저장소 밖 `../ESC-50` (git clone) → 저장소 안 `audio/`(wav 2,000개)와 `meta/esc50.csv`, `ESC-50_LICENSE` | 학생 요청: clone 한 번에 데이터까지 받게 함 | README.md(명령 폴더 인자 `../ESC-50` → `.`), .gitignore(`ESC-50/` 줄 삭제), STEPS.md, scripts/*.py 사용법 주석 (코드 동작은 그대로) |
 | 12/21 23:40 | 시연 스크립트 | (새로) scripts/demo_predict.py: wav 하나 → 특성 26개 → 순위표 1위 모델(SVM RBF + 스케일링, Train만 학습) → 답·위험 알림·상위 3개 | 학생 요청(시연). 기존 함수(clip_features, scaled, IMPORTANT, BEST_C)만 불러 쓰고 새 모델·라이브러리 없음. 폴드 5(5-로 시작) 파일은 막음 | scripts/demo_predict.py, README.md |
+| 12/23 01:45 | 위험 소리 재현율 목표 | ○○% (비어 있음) → 75% | 위험 소리 4번 중 3번은 잡기. Valid 결과를 본 뒤 정한 값 | 노션 1장, REPORT_DRAFT.md, TOPIC_CARD.md |
+| 12/23 02:00 | 최종 임계값 (ALERT_THRESHOLD) | (새로) 0.20 | 정밀도 33.3% 이상(알림 3번 중 1번은 진짜) 가운데 Valid 재현율이 가장 높은 값. Test 채점 전에 고정 | scripts/final_test.py (test_threshold_alerts·precision·recall 열 추가), 노션 4장 |
